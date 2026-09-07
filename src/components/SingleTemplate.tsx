@@ -6,7 +6,11 @@ import successTpl from "@/generated/templates/success.html?raw";
 import serviceTpl from "@/generated/templates/service.html?raw";
 import { enhanceElementor } from "@/lib/elementor-enhance";
 import { improveMigratedHtml } from "@/lib/migrated-html";
-import { getSeoOverride, isExpertReviewedPath } from "@/lib/seo-overrides";
+import {
+  getContentTitleOverride,
+  getSeoOverride,
+  isExpertReviewedPath,
+} from "@/lib/seo-overrides";
 import {
   buildRelated,
   escAttr,
@@ -552,6 +556,7 @@ export function SingleTemplate({
 }) {
   const [fetched, setFetched] = useState<RelatedHtml>({ w1: "", w2: "" });
   const related = relatedProp ?? fetched;
+  const contentTitle = getContentTitleOverride(slug);
 
   useEffect(() => {
     // When the route loader already resolved related posts server-side there is
@@ -572,12 +577,19 @@ export function SingleTemplate({
   }, [record, slug, relatedProp]);
 
   const html = useMemo(() => {
-    if (record.type === "static") {
+    const renderedRecord = contentTitle && contentTitle !== record.title
+      ? {
+          ...record,
+          title: contentTitle,
+          breadcrumb_html: record.breadcrumb_html?.replace(record.title, contentTitle),
+        }
+      : record;
+    if (renderedRecord.type === "static") {
       const base = improveMigratedHtml(
-        stripBrInStyle(record.main_html ?? ""),
-        record.title ?? "העמוד",
+        stripBrInStyle(renderedRecord.main_html ?? ""),
+        renderedRecord.title ?? "העמוד",
       );
-      const sharedPipeAnswer = buildSharedPipeAnswer(record);
+      const sharedPipeAnswer = buildSharedPipeAnswer(renderedRecord);
       const answerMarker = '<div class="rr-faq-nav"';
       const enhancedBase = sharedPipeAnswer && base.includes(answerMarker)
         ? base.replace(answerMarker, `${sharedPipeAnswer}${answerMarker}`)
@@ -586,29 +598,29 @@ export function SingleTemplate({
       // headings and ship no <h1>. Guarantee exactly one keyword-bearing H1 by
       // prepending a screen-reader-only H1 from the page title when none exists.
       if (enhancedBase && !/<h1[\s>]/i.test(enhancedBase)) {
-        const heading = (record.title ?? "")
+        const heading = (renderedRecord.title ?? "")
           .replace(/<[^>]+>/g, "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .trim();
         if (heading) {
-          return `<h1 class="rr-sr-only">${heading}</h1>` + enhancedBase + buildServiceDirectAnswer(record, slug) + buildExpertPanel(record, slug);
+          return `<h1 class="rr-sr-only">${heading}</h1>` + enhancedBase + buildServiceDirectAnswer(renderedRecord, slug) + buildExpertPanel(renderedRecord, slug);
         }
       }
-      return enhancedBase + buildServiceDirectAnswer(record, slug) + buildExpertPanel(record, slug);
+      return enhancedBase + buildServiceDirectAnswer(renderedRecord, slug) + buildExpertPanel(renderedRecord, slug);
     }
-    const tpl = TEMPLATES[record.type];
-    const rendered = tpl ? stripBrInStyle(fill(tpl, record, related.w1)) : "";
-    if (record.type === "movie" || record.type === "shorts") {
-      return rendered + buildMediaSummary(record, slug) + buildServiceDirectAnswer(record, slug) + buildExpertPanel(record, slug);
+    const tpl = TEMPLATES[renderedRecord.type];
+    const rendered = tpl ? stripBrInStyle(fill(tpl, renderedRecord, related.w1)) : "";
+    if (renderedRecord.type === "movie" || renderedRecord.type === "shorts") {
+      return rendered + buildMediaSummary(renderedRecord, slug) + buildServiceDirectAnswer(renderedRecord, slug) + buildExpertPanel(renderedRecord, slug);
     }
-    if (record.type === "success") return rendered + buildSuccessSummary(record);
-    if (record.type === "post") {
-      return rendered + buildTopicHubCallout(record, slug) + buildServiceDirectAnswer(record, slug) + buildExpertPanel(record, slug);
+    if (renderedRecord.type === "success") return rendered + buildSuccessSummary(renderedRecord);
+    if (renderedRecord.type === "post") {
+      return rendered + buildTopicHubCallout(renderedRecord, slug) + buildServiceDirectAnswer(renderedRecord, slug) + buildExpertPanel(renderedRecord, slug);
     }
-    return rendered + buildServiceDirectAnswer(record, slug) + buildExpertPanel(record, slug);
-  }, [record, related.w1, slug]);
+    return rendered + buildServiceDirectAnswer(renderedRecord, slug) + buildExpertPanel(renderedRecord, slug);
+  }, [contentTitle, record, related.w1, slug]);
 
   useEffect(() => {
     const seoOverride = getSeoOverride(slug);

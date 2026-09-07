@@ -15,6 +15,18 @@ import {
 import { checkContentPath } from "@/lib/content-existence.functions";
 import { getContentRecord } from "@/lib/content-record.functions";
 
+const PROPERTY_GUIDE_PATH = "שמאי-רכוש-כל-מה-שצריך-לדעת-על-שמאות-רכו";
+
+const SEO_CONSOLIDATION_REDIRECTS = new Map<string, string>([
+  ["שמאי-רכוש-תפקידו-וחשיבותו", "/"],
+  ["שמאי-רכוש-לנזקים-והערכות-שווי-תפקיד-עב", `/${PROPERTY_GUIDE_PATH}/`],
+  ["שמאות-נזקי-רכוש-מדריך-מקיף", `/${PROPERTY_GUIDE_PATH}/`],
+  ["שמאות-נזקי-רכוש-המדריך-המלא", `/${PROPERTY_GUIDE_PATH}/`],
+  ["שמאות-רכוש-פרטית-הערכת-נזקים-רכוש", "/"],
+  ["שמאות-רכוש-ונזקים-הערכת-נזקים-שמאי-רכו", "/"],
+  ["שמאי-נזקי-רכוש-למה-הוא-קריטי-ואיך-הוא-י", "/"],
+]);
+
 export const Route = createFileRoute("/$")({
   loader: async ({ params }) => {
     const raw = (params as { _splat?: string })._splat ?? "";
@@ -25,6 +37,13 @@ export const Route = createFileRoute("/$")({
       /* keep raw */
     }
     const path = decoded.replace(/^\/+|\/+$/g, "");
+    const consolidationTarget = SEO_CONSOLIDATION_REDIRECTS.get(path);
+    if (consolidationTarget) {
+      throw redirect({
+        href: encodeURI(consolidationTarget),
+        statusCode: 301,
+      } as unknown as Parameters<typeof redirect>[0]);
+    }
     const rafaelPath = "about/השמאי-רפאל-ריבוח-מייסד-ובעלים";
     const duplicateRafaelPath = `${rafaelPath}-2`;
     const kobiPath = "about/עורך-דין-קובי-ליבוביץ";

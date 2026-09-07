@@ -18,9 +18,13 @@ export function GoogleAnalytics() {
       const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
       if (!anchor) return;
       const href = anchor.getAttribute("href") ?? "";
-      if (href.startsWith("tel:")) trackEvent("phone_click", { link_url: href });
-      else if (/wa\.me|whatsapp/i.test(href)) trackEvent("whatsapp_click", { link_url: href });
-      else if (href.startsWith("mailto:")) trackEvent("email_click", { link_url: href });
+      if (href.startsWith("tel:")) {
+        trackEvent("c2c", { link_url: href, contact_method: "phone" });
+      } else if (/wa\.me|whatsapp/i.test(href)) {
+        trackEvent("c2w", { link_url: href, contact_method: "whatsapp" });
+      } else if (href.startsWith("mailto:")) {
+        trackEvent("c2m", { link_url: href, contact_method: "email" });
+      }
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);

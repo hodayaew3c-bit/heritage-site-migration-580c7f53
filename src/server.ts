@@ -48,16 +48,23 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // /abcde/x123456.html. They were never real site content. A 410 tells crawlers
 // to retire them faster than a generic 404 and avoids spending SSR resources.
 function isKnownSpamPath(pathname: string): boolean {
-  return (
-    /^\/[a-z]{5}\/[a-z]\d+\.html\/?$/i.test(pathname) ||
-    /^\/products\/\d+\/?$/i.test(pathname)
-  );
+  return /\.html\/?$/i.test(pathname) || /^\/products\/\d+\/?$/i.test(pathname);
 }
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      if (isKnownSpamPath(new URL(request.url).pathname)) {
+      const requestUrl = new URL(request.url);
+      // A legacy WordPress bug exposed one Hebrew URL with every percent sign
+      // encoded a second time (%25D7...). Normalize those requests before the
+      // router sees them so only the clean canonical URL can return 200.
+      if (/%25[0-9a-f]{2}/i.test(requestUrl.pathname)) {
+        return Response.redirect(
+          `${requestUrl.origin}${decodeURIComponent(requestUrl.pathname)}${requestUrl.search}`,
+          301,
+        );
+      }
+      if (isKnownSpamPath(requestUrl.pathname)) {
         return new Response("Gone", {
           status: 410,
           headers: {

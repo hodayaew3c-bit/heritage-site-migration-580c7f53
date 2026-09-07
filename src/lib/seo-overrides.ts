@@ -3,6 +3,10 @@ export interface SeoOverride {
   description?: string;
 }
 
+const CONTENT_TITLE_OVERRIDES: Record<string, string> = {
+  "שמאי-רכוש-כל-מה-שצריך-לדעת-על-שמאות-רכו": "מה עושה שמאי רכוש ומתי צריך אותו",
+};
+
 const SEO_OVERRIDES: Record<string, SeoOverride> = {
   "signs-of-water-damage": {
     title: "סימנים מוקדמים לנזקי מים בבית ובעסק | רפאל שמאות רכוש",
@@ -106,10 +110,15 @@ const SEO_OVERRIDES: Record<string, SeoOverride> = {
     description:
       "מה עושים כשהשכן מסרב לתקן נזילה, איך מוכיחים את המקור ולמי פונים? מדריך לתיעוד, איתור, ביטוח, שמאות וייעוץ משפטי לפי המקרה.",
   },
-  "jobs": {
-    title: "שכר שמאי רכוש: מה משפיע ואיך נכנסים למקצוע | רפאל",
+  jobs: {
+    title: "דרושים ברפאל שמאות - קריירה בשמאות רכוש",
     description:
-      "כמה מרוויח שמאי רכוש ומה משפיע על השכר? ההבדל בין שכיר לעצמאי, ניסיון, אחריות, סוג תיקים ותנאים — לצד מצב הגיוס ברפאל שמאות.",
+      "עמוד הקריירה של רפאל שמאות רכוש: מידע על משרות, דרישות מקצועיות ומצב הגיוס הנוכחי במשרד.",
+  },
+  "שמאי-רכוש-כל-מה-שצריך-לדעת-על-שמאות-רכו": {
+    title: "מה עושה שמאי רכוש ומתי צריך אותו - מדריך מלא",
+    description:
+      "מה עושה שמאי רכוש, מתי כדאי להזמין אותו, מה כולל דוח שמאי וכיצד מתנהל תהליך הערכת נזקי רכוש ותביעת ביטוח.",
   },
   "שמאי-רכוש-מחיר-כל-מה-שצריך-לדעת-על-אופן": {
     title: "מחיר שמאי רכוש: מה משפיע על שכר הטרחה | רפאל",
@@ -195,6 +204,10 @@ const SEO_OVERRIDES: Record<string, SeoOverride> = {
 
 export function getSeoOverride(path?: string): SeoOverride | undefined {
   return path ? SEO_OVERRIDES[path.replace(/^\/+|\/+$/g, "")] : undefined;
+}
+
+export function getContentTitleOverride(path?: string): string | undefined {
+  return path ? CONTENT_TITLE_OVERRIDES[path.replace(/^\/+|\/+$/g, "")] : undefined;
 }
 
 const EXPERT_REVIEW_PATHS = new Set([
