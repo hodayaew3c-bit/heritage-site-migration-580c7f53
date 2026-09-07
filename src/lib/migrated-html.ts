@@ -22,6 +22,12 @@ const INTERNAL_LINK_REPLACEMENTS = new Map([
     "/about/השמאי-רפאל-ריבוח-מייסד-ובעלים/",
   ],
   ["/recommended-property-appraiser/", "/private-appraiser/"],
+  ["/damage-assessments-loss-adjusting/", "/שמאי-נזקי-רכוש/"],
+  ["/ייצוג-וניהול-תביעת-ביטוח-רכוש-כיצד-לפע-2/", "/ייצוג-וניהול-תביעת-ביטוח-רכוש-כיצד-לפע/"],
+  ["/success/compensation-of-100000-shekel/", "/success/compensation-of-100000-shekels/"],
+  ["/success/compensation-of-45000-shekels-2/", "/success/compensation-of-45000-shekels/"],
+  ["/שמאי-רכוש-כל-מה-שחשוב-לדעת-על-שמאות-רכוש/", "/שמאי-רכוש-כל-מה-שצריך-לדעת-על-שמאות-רכו/"],
+  ["/הערכות-שווי-רכוש-לצורך-הזדכות-במס-שבח/", "/הערכת-רכוש-לצורכי-הזדכות-במס-שבח/"],
   [
     "/שמאי-רכוש-תפקידו-וחשיבותו/",
     "/",

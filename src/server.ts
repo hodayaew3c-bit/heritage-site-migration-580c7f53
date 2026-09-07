@@ -64,6 +64,23 @@ export default {
           301,
         );
       }
+      // TanStack's default slash normalization uses a temporary redirect.
+      // Emit a permanent redirect before the router for public document URLs
+      // so search engines consolidate link equity on one canonical form.
+      const isPublicDocument =
+        (request.method === "GET" || request.method === "HEAD") &&
+        requestUrl.pathname !== "/" &&
+        !requestUrl.pathname.endsWith("/") &&
+        !requestUrl.pathname.startsWith("/admin") &&
+        !requestUrl.pathname.startsWith("/api/") &&
+        !isKnownSpamPath(requestUrl.pathname) &&
+        !/\/[^/]+\.[a-z0-9]+$/i.test(requestUrl.pathname);
+      if (isPublicDocument) {
+        return Response.redirect(
+          `${requestUrl.origin}${requestUrl.pathname}/${requestUrl.search}`,
+          301,
+        );
+      }
       if (isKnownSpamPath(requestUrl.pathname)) {
         return new Response("Gone", {
           status: 410,

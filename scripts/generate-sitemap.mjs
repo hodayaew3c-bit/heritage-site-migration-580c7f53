@@ -10,6 +10,11 @@ const SLUGS_OUT = "src/generated/content-slugs.json";
 const EXCLUDE_SLUGS = new Set([
   "thank-you",
   "about/השמאי-רפאל-ריבוח-מייסד-ובעלים-2",
+  "ייצוג-וניהול-תביעת-ביטוח-רכוש-כיצד-לפע-2",
+  "success/compensation-of-100000-shekel",
+  "success/compensation-of-45000-shekels-2",
+  "שמאי-רכוש-כל-מה-שחשוב-לדעת-על-שמאות-רכוש",
+  "הערכות-שווי-רכוש-לצורך-הזדכות-במס-שבח",
 ]);
 const VIRTUAL_SLUGS = ["about/עורך-דין-קובי-ליבוביץ"];
 
@@ -63,11 +68,31 @@ for (const slug of VIRTUAL_SLUGS) {
 writeFileSync(SLUGS_OUT, JSON.stringify(allSlugs.sort()));
 console.log(`Wrote ${SLUGS_OUT} with ${allSlugs.length} slugs`);
 
-// Archives (page 1 only)
-const catSlug = "מידע-מקצועי";
-urls.push({ loc: `${SITE}/category/${encodeURIComponent(catSlug)}/`, lastmod: now });
-urls.push({ loc: `${SITE}/shorts/`, lastmod: now });
-urls.push({ loc: `${SITE}/success/`, lastmod: now });
+// Archive landing pages and their crawl paths. Pagination pages are indexable
+// and are the only direct route to many older posts/shorts, so keeping them out
+// of the sitemap left valuable content several clicks away from discovery.
+function pushArchive(base, itemCount, pageSize) {
+  const pages = Math.max(1, Math.ceil(itemCount / pageSize));
+  urls.push({ loc: `${SITE}${base}/`, lastmod: now });
+  for (let page = 2; page <= pages; page += 1) {
+    urls.push({ loc: `${SITE}${base}/page/${page}/`, lastmod: now });
+  }
+}
+
+for (const [categoryId, category] of Object.entries(idx.categories ?? {})) {
+  let decodedSlug = category.slug;
+  try {
+    decodedSlug = decodeURIComponent(decodedSlug);
+  } catch {
+    // Preserve the exported slug if it is malformed.
+  }
+  const postCount = (idx.posts ?? []).filter((post) =>
+    (post.categories ?? []).includes(Number(categoryId)),
+  ).length;
+  pushArchive(`/category/${encodeURIComponent(decodedSlug)}`, postCount, 9);
+}
+pushArchive("/shorts", (idx.shorts ?? []).length, 6);
+pushArchive("/success", (idx.success ?? []).length, 30);
 
 const xml =
   `<?xml version="1.0" encoding="UTF-8"?>\n` +

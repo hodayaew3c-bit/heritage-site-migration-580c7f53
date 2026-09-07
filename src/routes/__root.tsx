@@ -176,87 +176,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "dns-prefetch", href: "https://cdn.trustindex.io" },
       { rel: "dns-prefetch", href: "https://api.fixdigital.co.il" },
     ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "ProfessionalService",
-          name: "רפאל שמאות רכוש",
-          legalName: "רפאל שמאות רכוש - שמאי רכוש",
-          url: "https://www.rrshamaut.co.il/",
-          logo: "https://www.rrshamaut.co.il/wp-content/uploads/2024/04/%D7%9C%D7%95%D7%92%D7%95.png",
-          image:
-            "https://www.rrshamaut.co.il/wp-content/uploads/2024/04/%D7%9C%D7%95%D7%92%D7%95.png",
-          description:
-            "משרד שמאי רכוש פרטי ובלתי תלוי המתמחה בהערכת נזקי רכוש וניהול תביעות ביטוח עבור לקוחות פרטיים ועסקיים, ייצוג מול חברות הביטוח.",
-          telephone: "+972-77-805-1266",
-          email: "office@rrshamaut.co.il",
-          priceRange: "$$$",
-          sameAs: [
-            "https://www.facebook.com/rrshamaut/",
-            "https://www.instagram.com/rrshamaut",
-            "https://www.youtube.com/@rephael.shamaut-rr",
-            "https://www.tiktok.com/@rephaelshamaut",
-            "https://www.threads.com/@rrshamaut",
-          ],
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: "הבנאים 5",
-            addressLocality: "אשדוד",
-            postalCode: "7760905",
-            addressCountry: "IL",
-          },
-          geo: {
-            "@type": "GeoCoordinates",
-            latitude: 31.8153,
-            longitude: 34.6593,
-          },
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: "5",
-            reviewCount: "520",
-          },
-          openingHoursSpecification: [
-            {
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-              opens: "07:00",
-              closes: "21:00",
-            },
-            {
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: "Friday",
-              opens: "07:00",
-              closes: "16:00",
-            },
-          ],
-          keywords: [
-            "שמאי רכוש פרטי",
-            "הערכת נזקי רכוש",
-            "שמאי נזקי אש",
-            "שמאי נזקי מים",
-            "שמאי נזקי טבע",
-            "נזקי פריצה",
-            "נזקי עבודות קבלניות",
-            "ניהול תביעות ביטוח",
-            "שמאי רכוש",
-            "חוות דעת שמאי רכוש",
-            "נזקי צנרת",
-            "נזקי מים",
-            "שמאי רכוש בלתי תלוי",
-          ],
-          areaServed: { "@type": "Country", name: "Israel" },
-          contactPoint: {
-            "@type": "ContactPoint",
-            telephone: "+972-77-805-1266",
-            contactType: "customer service",
-            areaServed: "IL",
-            availableLanguage: ["Hebrew", "English"],
-          },
-        }),
-      },
-    ],
+    // JSON-LD is supplied by the route-specific SEO record. Keeping a second
+    // global ProfessionalService here created two conflicting business
+    // entities on every page (including different priceRange/address/rating).
+    scripts: [],
   }),
   shellComponent: RootShell,
   component: RootComponent,

@@ -24,6 +24,54 @@ export interface HeadFragment {
   scripts: Array<Record<string, string>>;
 }
 
+function normalizePublicUrl(value: string): string {
+  try {
+    const url = new URL(value);
+    url.pathname = url.pathname
+      .split("/")
+      .map((segment) => {
+        try {
+          return encodeURIComponent(decodeURIComponent(segment));
+        } catch {
+          return segment;
+        }
+      })
+      .join("/");
+    return url.toString();
+  } catch {
+    return value;
+  }
+}
+
+function sanitizedSchema(schemaText: string): string {
+  try {
+    const schema = JSON.parse(schemaText) as { "@graph"?: Array<Record<string, unknown>> };
+    const graph = Array.isArray(schema["@graph"]) ? schema["@graph"] : [];
+    for (const item of graph) {
+      const types = Array.isArray(item["@type"]) ? item["@type"] : [item["@type"]];
+      if (types.includes("Article") || types.includes("NewsArticle")) {
+        delete item.commentCount;
+      }
+      if (types.includes("WebSite") || types.includes("Article") || types.includes("NewsArticle")) {
+        const actions = Array.isArray(item.potentialAction)
+          ? item.potentialAction
+          : item.potentialAction
+            ? [item.potentialAction]
+            : [];
+        const filtered = actions.filter(
+          (action) => (action as Record<string, unknown>)?.["@type"] !== "SearchAction" &&
+            (action as Record<string, unknown>)?.["@type"] !== "CommentAction",
+        );
+        if (filtered.length === 0) delete item.potentialAction;
+        else item.potentialAction = Array.isArray(item.potentialAction) ? filtered : filtered[0];
+      }
+    }
+    return JSON.stringify(schema);
+  } catch {
+    return schemaText;
+  }
+}
+
 export function buildSeoHead(rec: SeoRecord | null | undefined): HeadFragment {
   const meta: HeadFragment["meta"] = [];
   const links: HeadFragment["links"] = [];
@@ -56,7 +104,10 @@ export function buildSeoHead(rec: SeoRecord | null | undefined): HeadFragment {
       const prop = k.replace(/_/g, ":");
       // og:image handled separately below
       if (prop === "og:image") continue;
-      meta.push({ property: prop, content: String(v) });
+      meta.push({
+        property: prop,
+        content: prop === "og:url" ? normalizePublicUrl(String(v)) : String(v),
+      });
     }
   }
 
@@ -89,13 +140,13 @@ export function buildSeoHead(rec: SeoRecord | null | undefined): HeadFragment {
   }
 
   if (rec.canonical) {
-    links.push({ rel: "canonical", href: rec.canonical });
+    links.push({ rel: "canonical", href: normalizePublicUrl(rec.canonical) });
   }
 
   if (rec.schema) {
     scripts.push({
       type: "application/ld+json",
-      children: rec.schema,
+      children: sanitizedSchema(rec.schema),
     });
   }
 
@@ -103,11 +154,51 @@ export function buildSeoHead(rec: SeoRecord | null | undefined): HeadFragment {
 }
 
 export function augmentHomepagePrivateSeo(rec: SeoRecord | null): SeoRecord | null {
-  const reviewed = augmentExpertSeo(rec, { reviewed: true, path: "" });
+  const reviewedBase = augmentExpertSeo(rec, { reviewed: true, path: "" });
+  if (!reviewedBase) return reviewedBase;
+  const homepageOg = { ...(reviewedBase.og ?? {}), og_type: "website" };
+  delete homepageOg.article_modified_time;
+  delete homepageOg.article_published_time;
+  const reviewed: SeoRecord = {
+    ...reviewedBase,
+    og: homepageOg,
+    twitter: reviewedBase.twitter
+      ? { ...reviewedBase.twitter, twitter_misc: undefined }
+      : reviewedBase.twitter,
+  };
   if (!reviewed?.schema) return reviewed;
   try {
     const schema = JSON.parse(reviewed.schema) as { "@graph"?: Array<Record<string, unknown>> };
     const graph = Array.isArray(schema["@graph"]) ? schema["@graph"] : [];
+    const organization = graph.find((item) => {
+      const type = item["@type"];
+      return type === "Organization" ||
+        type === "ProfessionalService" ||
+        (Array.isArray(type) && (type.includes("Organization") || type.includes("ProfessionalService")));
+    });
+    if (organization) {
+      organization.priceRange = "₪₪";
+      organization.sameAs = [
+        "https://www.facebook.com/rrshamaut/",
+        "https://www.instagram.com/rrshamaut",
+        "https://www.youtube.com/@rephael.shamaut-rr",
+        "https://www.tiktok.com/@rephaelshamaut",
+        "https://www.threads.com/@rrshamaut",
+      ];
+      organization.hasCredential = [
+        {
+          "@type": "EducationalOccupationalCredential",
+          name: "חברות באיגוד השמאים בישראל",
+          credentialCategory: "professional membership",
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          name: "תו איכות השירות של איגוד השמאים בישראל",
+          credentialCategory: "quality certification",
+        },
+      ];
+      delete organization.aggregateRating;
+    }
     const webPage = graph.find((item) => {
       const type = item["@type"];
       return type === "WebPage" || (Array.isArray(type) && type.includes("WebPage"));

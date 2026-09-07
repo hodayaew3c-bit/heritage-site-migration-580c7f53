@@ -2098,3 +2098,29 @@ footer .elementor-element-b655895 .elementor-custom-embed {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.rr-footer-topics {
+  background: #03355f;
+  color: #fff;
+  padding: 1.25rem max(1rem, calc((100vw - 1120px) / 2));
+}
+
+.rr-footer-topics h2 {
+  color: #fff;
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+
+.rr-footer-topics ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rr-footer-topics a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

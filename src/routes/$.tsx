@@ -18,6 +18,7 @@ import { getContentRecord } from "@/lib/content-record.functions";
 const PROPERTY_GUIDE_PATH = "שמאי-רכוש-כל-מה-שצריך-לדעת-על-שמאות-רכו";
 
 const SEO_CONSOLIDATION_REDIRECTS = new Map<string, string>([
+  ["damage-assessments-loss-adjusting", "/שמאי-נזקי-רכוש/"],
   ["שמאי-רכוש-תפקידו-וחשיבותו", "/"],
   ["שמאי-רכוש-לנזקים-והערכות-שווי-תפקיד-עב", `/${PROPERTY_GUIDE_PATH}/`],
   ["שמאות-נזקי-רכוש-מדריך-מקיף", `/${PROPERTY_GUIDE_PATH}/`],
@@ -25,6 +26,11 @@ const SEO_CONSOLIDATION_REDIRECTS = new Map<string, string>([
   ["שמאות-רכוש-פרטית-הערכת-נזקים-רכוש", "/"],
   ["שמאות-רכוש-ונזקים-הערכת-נזקים-שמאי-רכו", "/"],
   ["שמאי-נזקי-רכוש-למה-הוא-קריטי-ואיך-הוא-י", "/"],
+  ["ייצוג-וניהול-תביעת-ביטוח-רכוש-כיצד-לפע-2", "/ייצוג-וניהול-תביעת-ביטוח-רכוש-כיצד-לפע/"],
+  ["success/compensation-of-100000-shekel", "/success/compensation-of-100000-shekels/"],
+  ["success/compensation-of-45000-shekels-2", "/success/compensation-of-45000-shekels/"],
+  ["שמאי-רכוש-כל-מה-שחשוב-לדעת-על-שמאות-רכוש", `/${PROPERTY_GUIDE_PATH}/`],
+  ["הערכות-שווי-רכוש-לצורך-הזדכות-במס-שבח", "/הערכת-רכוש-לצורכי-הזדכות-במס-שבח/"],
 ]);
 
 export const Route = createFileRoute("/$")({
